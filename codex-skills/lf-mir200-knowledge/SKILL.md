@@ -477,16 +477,16 @@ python scripts\lf_kb.py --root . validate
 
 Search order for a command question: `command_dict/` first (fast, one page per command with a runnable sample), then `knowledge_base/chapters/` for the authoritative syntax and edge cases. If they disagree, the 850-chapter manual wins, and say so.
 
-### 编写记录（how a real server was built）— 已内置在 build_log/
+### 编写记录（how a real server was built）— 位于仓库 design/
 
 | 文件 | 内容 |
 |---|---|
-| `build_log/舟游魔女第三季制作详细过程.md` | 75KB 实战记录：环境与三服区分 → 交付流程 → 数据库每字段 → 加物品/加怪/自定义怪 → 配置文件各列 → 脚本结构·变量·触发点·属性·伤害 → 常用功能配方（可直接抄）→ 命令速查 → 本版本做了什么 → 事故复盘 → 验收打包清单 → 说明书条款对照 |
-| `build_log/说明书章节分类索引.md` | 850 章按类别（DB 资料 / 脚本实例 / 触发 / 配置 / 功能详解）的总目录 |
-| `build_log/00-需求基线.md` | 该版本的需求基线 |
-| `build_log/_out/d1..d7` | 命令 / 检测 / 触发 / 兼容 / 示例 / DB / FAQ 七份提炼包 |
+| `design/舟游魔女第三季制作详细过程.md` | 75KB 实战记录：环境与三服区分 → 交付流程 → 数据库每字段 → 加物品/加怪/自定义怪 → 配置文件各列 → 脚本结构·变量·触发点·属性·伤害 → 常用功能配方（可直接抄）→ 命令速查 → 本版本做了什么 → 事故复盘 → 验收打包清单 → 说明书条款对照 |
+| `design/_toc_by_category.md` | 850 章按类别（DB 资料 / 脚本实例 / 触发 / 配置 / 功能详解）的总目录 |
+| `design/00-需求基线.md` | 该版本的需求基线 |
+| `design/_out/d1..d7` | 命令 / 检测 / 触发 / 兼容 / 示例 / DB / FAQ 七份提炼包 |
 
-Read the build log when the user asks how a version is assembled end-to-end, or wants a working example of a full feature recipe. Prefer it over generic advice — it records real accidents and real fixes.
+These live in the repo root `design/`, not inside this skill package. Read them when the user asks how a version is assembled end-to-end, or wants a working example of a full feature recipe. Prefer it over generic advice — it records real accidents and real fixes.
 
 ### 更新记录 / 如何再次更新
 
@@ -494,6 +494,6 @@ Read the build log when the user asks how a version is assembled end-to-end, or 
 |---|---|---|
 | 2026-12-13 | GitHub 3dchaos/LfMirSkill，master 分支 @ 7bf6a8a | 新增 13 篇 reference：GXX 同源源码层（script-engine-internals / script-variable-system / npc-command-catalog / script-action-semantics / script-data-files / envir-file-formats / trigger-labels / config-file-map / setup-txt-catalog / client-launcher-patch）、商业服实操层（server-ops-playbook / script-patterns-in-practice / tianjianjue-2004-config-atlas）；新增 scripts/extract_setup_keys.py；SKILL.md 合入新版（Source-Derived Layer 三层置信度表、13c-13p 索引）；mir200-thinking.md、mir200-training.md 换成完整样本总结版（本机无样本目录，已在文件头标注路径说明） |
 
-本地保留（更新时不覆盖）：command_dict/（238 篇命令字典）、build_log/、.codex-kb/、references/field-pitfalls.md、scripts/dict_search.py、references/dialog-ui-layout.md 的本地实测增补章节、SKILL.md 末尾本节。
+本地保留（更新时不覆盖）：command_dict/（238 篇命令字典）、.codex-kb/、references/field-pitfalls.md、scripts/dict_search.py、references/dialog-ui-layout.md 的本地实测增补章节、SKILL.md 末尾本节。
 
 再次更新时：下载仓库 zip → 解压 → 用 codex-skills/lf-mir200-knowledge 覆盖本目录中同名文件 → 跳过上表"本地保留"清单 → 校验 SKILL.md 的 YAML（description 必须是 >- 折叠块，裸标量里有 LF: 会解析失败）→ 跑 python scripts/lf_kb.py --root . validate。

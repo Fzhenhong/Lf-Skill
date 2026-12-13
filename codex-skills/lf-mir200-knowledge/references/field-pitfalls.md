@@ -73,7 +73,7 @@ mov S$开关N 否
 ### 手册依据
 - knowledge_base/chapters/191-读写配置项-读写ini配置项.md：Cache 命令「只在内存缓存，关闭引擎时才保存到 INI 文件内，引擎运行期间手动修改无效」——解释了同轮写后读的时序风险，但手册**没有**给「新角色首登读回空」和 toggle 空值卡死的修法。
 - knowledge_base/chapters/788-扩展字符变量S和数字变量N.md：S$ 变量取值方式。
-- CheckStringlength 语法见 build_log/_out/d4-compat.md:514。
+- CheckStringlength 语法见 design/_out/d4-compat.md:514。
 
 ---
 
@@ -107,8 +107,8 @@ MOV S$巡航地图配置N ,,,
 插入兜底块时别把 ReadCacheConfigFileItem / ExtractString / SetStringBlank 卷进「配置N为空」的条件里，否则无条件读取丢失、变量永远空。兜底应作为**独立 #IF 块**放在读取之后。
 
 ### 手册依据
-- 手册 EXTRACTSTRING 条款（空串报错 + 延时两秒）见 build_log/_out/d1-commands.md 命令清单。
-- CheckStringlength 语法见 build_log/_out/d4-compat.md:514。
+- 手册 EXTRACTSTRING 条款（空串报错 + 延时两秒）见 design/_out/d1-commands.md 命令清单。
+- CheckStringlength 语法见 design/_out/d4-compat.md:514。
 - 「空串连锁卡 M2」与 ,,, 占位兜底为**实战结论**，手册未给完整修法。
 ---
 
