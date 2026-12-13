@@ -1,0 +1,10 @@
+# 关闭NPC大对话框
+
+> 来源: hjhuangjia/- 翎风引擎帮助文档 | 原始文件: 关闭NPC大对话框.html
+
+格式: CLOSEMERCHANTBIGDLG
+[@main]
+#ACT
+CLOSEMERCHANTBIGDLG
+注意：上面的命令如果不能完美关闭自定义NPC大对话框，请使用下面的命令
+<关闭对话框/@EXIT> 或者 制作自定义关闭按钮图片：<Img:287:0:0:0/@EXIT>

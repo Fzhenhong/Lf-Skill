@@ -1,0 +1,22 @@
+# 打开OK对话框
+
+> 来源: hjhuangjia/- 翎风引擎帮助文档 | 原始文件: 打开OK对话框.html
+
+格式: OPENUPGRADEDLG 显示的名称
+;打开可以放物品的对话框，也就是装备修理或出售物品的那个对话框
+OPENUPGRADEDLG 装备升级(显示的名称)
+;收回OK框中的物品
+TAKEDLGITEM
+;返回OK框中的物品到包裹
+RECLAIMITEM
+点击OK键后触发字段[@UpgradeDlgItem]
+触发脚本为当前NPC脚本中的@UpgradeDlgItem
+OK升级框位置 -1
+例：
+[@main]
+#ACT
+OPENUPGRADEDLG 装备升级(显示的名称)
+[@UpgradeDlgItem]
+#ACT
+SetNewItemValue -1 0 + 10
+RECLAIMITEM

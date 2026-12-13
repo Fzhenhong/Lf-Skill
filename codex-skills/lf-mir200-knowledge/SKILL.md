@@ -1,6 +1,7 @@
 ---
 name: lf-mir200-knowledge
-description: Use when answering or modifying LF/LFM2/翎风引擎 Mir200 server scripts, NPC scripts, MapInfo, MonGen, MerChant, QuestDiary, Market_def, Robot_def, item rules, command syntax, engine trigger labels, data/name-list files, configuration files (INI/TXT across M2Server, gates, DBServer, LoginSrv, GameCenter, client, launcher), launcher/patch packaging (ClientData.dat, PAK passwords), server operations (zone opening, cleanup, module stripping), or engine help-document questions using the local Markdown manual, sample Mir200 directory, and learned script patterns. Also covers source-derived knowledge layers learned from GXX (GeeM2), an older same-origin build of LF: script engine internals (loader state machine, #IF waterfall, variable index ranges), per-command execution semantics (TAKE/GIVE matching, DEC's five dispatch branches, GOTO-with-args, timers, trigger dispatch order), Envir file formats, the full !Setup.txt key catalog, and the client/launcher/patch layout. Mechanisms transfer to LF; command/field/label/key lists are an older baseline and must be checked against the LF manual. Also covers a live-commercial-server layer (ApexM2 open-zone build): open-zone procedure and [ClearServer] semantics, dead-script detection, and battle-tested script patterns (BREAK inside #CALL killing the caller, GOTO self-loop instead of WHILE, sentinel INI rows, dual-track points, title waterfall, timer double-safety, first-drop reward chain). Also covers the bundled 老GOM PG插件使用说明书 (G盾/盘古 PG plugin 3.49: installation, feature switches, PG script commands, anti-cheat settings, troubleshooting).
+description: >-
+  Use when answering or modifying LF/LFM2/翎风引擎 Mir200 server scripts, NPC scripts, MapInfo, MonGen, MerChant, QuestDiary, Market_def, Robot_def, item rules, command syntax, engine trigger labels, data/name-list files, configuration files (INI/TXT across M2Server, gates, DBServer, LoginSrv, GameCenter, client, launcher), launcher/patch packaging (ClientData.dat, PAK passwords), server operations (zone opening, cleanup, module stripping), or engine help-document questions using the local Markdown manual, sample Mir200 directory, and learned script patterns. Also covers source-derived knowledge layers learned from GXX (GeeM2), an older same-origin build of LF: script engine internals (loader state machine, #IF waterfall, variable index ranges), per-command execution semantics (TAKE/GIVE matching, DEC's five dispatch branches, GOTO-with-args, timers, trigger dispatch order), Envir file formats, the full !Setup.txt key catalog, and the client/launcher/patch layout. Mechanisms transfer to LF; command/field/label/key lists are an older baseline and must be checked against the LF manual. Also covers a live-commercial-server layer (ApexM2 open-zone build): open-zone procedure and [ClearServer] semantics, dead-script detection, and battle-tested script patterns (BREAK inside #CALL killing the caller, GOTO self-loop instead of WHILE, sentinel INI rows, dual-track points, title waterfall, timer double-safety, first-drop reward chain). Also covers the bundled 老GOM PG插件使用说明书 (G盾/盘古 PG plugin 3.49: installation, feature switches, PG script commands, anti-cheat settings, troubleshooting). 内置 hjhuangjia/翎风引擎帮助文档命令字典 238 篇（command_dict/，逐命令速查：AddDlg、GOTO 返回值、Monster/Stditem 详解、GetPlayInfo、NPC 对话框倒计时、地图事件触发等），另附 850 章说明书知识库与本地检索工具（scripts/lf_kb.py 说明书检索、scripts/dict_search.py 命令字典检索）。
 ---
 
 # LF Mir200 Knowledge
@@ -111,6 +112,7 @@ If the root moves, either pass `--root` or set `LF_MIR200_KB_ROOT`. The full exp
 13m. Read `references/server-ops-playbook.md` when the work is operational rather than script-level: opening a new server zone (清理 → 替换 → 启动, order matters), `Config.ini [ClearServer]` (`MyGetTxt` clears content, `MyGetFile` deletes the file, `MyGetDir` empties a directory — picking wrong breaks the feature silently), the `GameDirectory` path anchor, dead-script detection (`Market_def` file not registered in `MerChant.txt`), stripping payment/ad modules in three layers, the upload sequence, and the GBK/binary-FTP encoding discipline.
 13n. Read `references/script-patterns-in-practice.md` when writing or fixing a real feature: `BREAK` inside a `#CALL`-ed label kills the **caller's** remaining statements (so replace it with a `GOTO` self-loop), empty `#IF` as an unconditional block, sentinel INI row (`进阶节点=999999`) to terminate a level-up loop, dual-track points (cumulative `U237` drives rank, `GAMEPOINT` is spendable), title sync waterfall (highest first, recycle-all-then-grant), timer double-safety plus the timer-ID occupancy map (1–253), `#OR` chaining, date-stamp daily reset, toggle-then-execute-once, the full first-drop reward chain (`GetStringPos`/`GetListString` two-level split/`AddTextListEx`/`DelTextList`/`GetItemFrom` source check/`UpdateItem`+`clearLinkItem`), `T`-variable state slots, and `ISDUMMY` login guard.
 13o. Read `references/tianjianjue-2004-config-atlas.md` when the target is a **live open-zone build** (天剑诀 / ApexM2 family) and the question is about its `Mir200` config files as a whole: which of the 795 `.ini` / 5161 `.txt` are actually configuration, the **measured field counts for that build** (`MerChant` 10, `MonGen` 9, `ItemRuleList` 40 flags + 10 price pairs, `EffectList` 45, `MonSpAbilList` 24, `MonHPProgress` 32), how `MonItems` was converted to `#CALL` drop scripts (1773/2165), the `CustomMagic`/`SmartMonster`/`CustomNPC` client-resource ini section maps, the restart-vs-reload matrix, and 12 measured traps (absolute `D:\MirServer2004\...` paths, SQLite `ApexM2.DB`, empty `GlobalValDesc`, 40 亿 exp overflow, `#NAME?` first rows, `ONKILLMON` dependency, `MagicListAC.Enabled=0` default). Read this **before** `envir-file-formats.md` whenever field positions matter.
+13p. Read references/field-pitfalls.md when the request touches 子目录 #CALL、Cache ini 同轮读写、新角色开关首次点击、或 EXTRACTSTRING 空串；these are field pitfalls with no clear manual 条款（实测于本机 D:\MirServer，与 dialog-ui-layout.md 的 owner/刷新机制是两个独立原因）。
 14. Inspect the most relevant project files before making claims or edits.
 15. For code/script edits, preserve original encoding and style, and modify only the requested files.
 16. Validate statically after edits with `validate` and targeted searches.
@@ -199,6 +201,10 @@ If the root moves, either pass `--root` or set `LF_MIR200_KB_ROOT`. The full exp
 - Mir200 color values are numeric palette IDs from `0-255`, not arbitrary RGB input. For color work, use `references/mir200-256-colors.md` and the official color-related chapters before choosing numbers.
 - The local `256色值` source skips color `32`; do not use `32` for new scripts unless another official project source confirms its meaning. Color `255` appears as a white final table cell without explicit HTML `bgColor`, so prefer confirmed `246`/`254` when exact white text is not required.
 - Sample-backed readable presets include `218` for item remarks, `223,249` for active/inactive set remark states, `116` for equipment or set item names, `250` for positive/success values, `249` for danger/inactive/Boss warning, `251` for yellow headlines or timers, `253` for magenta rare callouts, and `254` for cyan labels.
+
+## PG (盘古) Plugin Manual
+
+- For LF big-dialog panels opened by OPENMERCHANTBIGDLG, the click owner is the file that opened the box; a page called from another file renders but its in-page buttons do not respond. Keep every background big panel in the SAME file as its menu: menu button -> same-file GOTO page entry; entry does OPENMERCHANTBIGDLG + GOTO draw-label; each action finishes with GOTO back to the entry (re-opens the box, keeps background, refreshes); return-to-menu is a same-file GOTO. Split only background-free pure-SAY subpages into separate files. See references/dialog-ui-layout.md.
 
 ## PG (盘古) Plugin Manual
 
@@ -424,3 +430,70 @@ Use `references/mir200-training.md` as the course map for continued improvement.
 - When the answer relies on repeated script patterns, explain the pattern in plain Mir200 terms, not only the command list.
 - Do not invent command syntax. Search for it. When a feature looks like a list/array problem, first check whether `L$` already exists before falling back to file-backed text lists.
 - Do not edit binary/runtime files such as `.exe`, `.db`, `.dat`, `.lic`.
+
+## Local Install (DSH filesystem skill)
+
+This skill is installed as a DSH filesystem skill bundle at:
+
+```text
+C:\Users\Administrator\.dsh\skills\lf-mir200-knowledge\
+  SKILL.md                 # this file
+  knowledge_base/          # 850 chapters (001-849) + pg-plugin/ (156)
+  command_dict/            # 238 HJ command-dictionary pages + INDEX.md
+  references/              # thinking / deep-dives / rules
+  scripts/lf_kb.py         # index + search over knowledge_base
+  scripts/dict_search.py   # search over command_dict
+```
+
+### 命令字典的独立副本（E 盘，用户指定）
+
+```text
+E:\传奇脚本专用\
+  README.md        # 来源与用法说明
+  dict_search.py   # 独立检索脚本（纯 Python3，无依赖）
+  命令字典\        # 238 篇 UTF-8 Markdown + INDEX.md
+```
+
+E 盘那份与本技能的 `command_dict/` 内容相同。用户在本机直接翻文档 / 检索时优先用 E 盘（不依赖 DSH 会话）；需要与说明书联合检索时用本技能内的 `scripts/lf_kb.py`。两处修改要同步。
+
+### How to search (both tools work with plain Python 3, no deps)
+
+```powershell
+cd C:\Users\Administrator\.dsh\skills\lf-mir200-knowledge
+$env:PYTHONIOENCODING="utf-8"
+
+# 1) 官方说明书：850 章（命令语法、触发、MapInfo、MonGen、DB 字段、PG 插件）
+python scripts\lf_kb.py --root . search "CHECKBAGSIZE"
+python scripts\lf_kb.py --root . inspect "knowledge_base/chapters/573-检查人物背包空格数.md"
+
+# 2) 命令字典：hjhuangjia 238 篇（一句话一个命令，带完整原版示例脚本）
+python scripts\dict_search.py "AddDlg"
+python scripts\dict_search.py "Monster详解"
+
+# 3) 重建索引（说明书变动后）
+python scripts\lf_kb.py --root . update
+python scripts\lf_kb.py --root . validate
+```
+
+Search order for a command question: `command_dict/` first (fast, one page per command with a runnable sample), then `knowledge_base/chapters/` for the authoritative syntax and edge cases. If they disagree, the 850-chapter manual wins, and say so.
+
+### 编写记录（how a real server was built）— 已内置在 build_log/
+
+| 文件 | 内容 |
+|---|---|
+| `build_log/舟游魔女第三季制作详细过程.md` | 75KB 实战记录：环境与三服区分 → 交付流程 → 数据库每字段 → 加物品/加怪/自定义怪 → 配置文件各列 → 脚本结构·变量·触发点·属性·伤害 → 常用功能配方（可直接抄）→ 命令速查 → 本版本做了什么 → 事故复盘 → 验收打包清单 → 说明书条款对照 |
+| `build_log/说明书章节分类索引.md` | 850 章按类别（DB 资料 / 脚本实例 / 触发 / 配置 / 功能详解）的总目录 |
+| `build_log/00-需求基线.md` | 该版本的需求基线 |
+| `build_log/_out/d1..d7` | 命令 / 检测 / 触发 / 兼容 / 示例 / DB / FAQ 七份提炼包 |
+
+Read the build log when the user asks how a version is assembled end-to-end, or wants a working example of a full feature recipe. Prefer it over generic advice — it records real accidents and real fixes.
+
+### 更新记录 / 如何再次更新
+
+| 日期 | 来源 | 本次同步内容 |
+|---|---|---|
+| 2026-12-13 | GitHub 3dchaos/LfMirSkill，master 分支 @ 7bf6a8a | 新增 13 篇 reference：GXX 同源源码层（script-engine-internals / script-variable-system / npc-command-catalog / script-action-semantics / script-data-files / envir-file-formats / trigger-labels / config-file-map / setup-txt-catalog / client-launcher-patch）、商业服实操层（server-ops-playbook / script-patterns-in-practice / tianjianjue-2004-config-atlas）；新增 scripts/extract_setup_keys.py；SKILL.md 合入新版（Source-Derived Layer 三层置信度表、13c-13p 索引）；mir200-thinking.md、mir200-training.md 换成完整样本总结版（本机无样本目录，已在文件头标注路径说明） |
+
+本地保留（更新时不覆盖）：command_dict/（238 篇命令字典）、build_log/、.codex-kb/、references/field-pitfalls.md、scripts/dict_search.py、references/dialog-ui-layout.md 的本地实测增补章节、SKILL.md 末尾本节。
+
+再次更新时：下载仓库 zip → 解压 → 用 codex-skills/lf-mir200-knowledge 覆盖本目录中同名文件 → 跳过上表"本地保留"清单 → 校验 SKILL.md 的 YAML（description 必须是 >- 折叠块，裸标量里有 LF: 会解析失败）→ 跑 python scripts/lf_kb.py --root . validate。
