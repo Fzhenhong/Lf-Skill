@@ -211,6 +211,7 @@ def find_root(start: Path | None = None, explicit_root: str | None = None) -> Re
     candidates: list[tuple[Path, str]] = []
     if explicit_root:
         candidates.append((Path(explicit_root), "--root"))
+        candidates.append((Path(explicit_root) / "codex-skills" / "lf-mir200-knowledge", "--root"))
     env_root = os.environ.get("LF_MIR200_KB_ROOT")
     if env_root:
         candidates.append((Path(env_root), "LF_MIR200_KB_ROOT"))
@@ -486,8 +487,10 @@ def _learning_notes_for_script(labels: list[str], calls: list[dict[str, str]], t
 
 
 def analyze_script_learning(root: Path, rel_path: str) -> dict[str, object]:
+    # Use the same canonical Windows path for the containment and relative-path checks.
+    root = root.resolve()
     path = (root / rel_path).resolve()
-    if root.resolve() not in [path, *path.parents]:
+    if root not in [path, *path.parents]:
         raise ValueError("Path escapes knowledge root.")
     text = read_text(path)
     labels = _extract_script_labels(text)
@@ -684,7 +687,7 @@ def build_training_course(records: list[dict[str, str]]) -> dict[str, object]:
                 "practice": [
                     "先用 search 查同类关键词，再 inspect 最相关的样本。",
                     "写出入口、条件、动作、状态回写、失败路径五项笔记。",
-                    "把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。",
+                    "把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。",
                 ],
             }
         )
@@ -761,8 +764,6 @@ def render_thoughts_markdown(summary: dict[str, object], root: Path) -> str:
             "2. Rebuild this summary from the current sample scripts.",
             "3. Rebuild `mir200-training.md` so the learning course follows current examples.",
             "4. Read this file before answering new Mir200 questions.",
-            "",
-            f"Source root: `{root}`",
         ]
     )
     return "\n".join(lines).strip() + "\n"
@@ -788,7 +789,7 @@ def render_training_markdown(course: dict[str, object], root: Path) -> str:
         "1. Start with lesson 1 and inspect each listed sample file.",
         "2. For each file, trace entry, guards, actions, state writeback, and failure path.",
         "3. Compare the sample against the manual before copying command syntax.",
-        "4. Add new reusable observations to `mir200-thinking.md`, then run `update` to refresh generated summaries.",
+        "4. Keep reusable notes in separate topic guides. Only regenerate the course from the intended local samples.",
         "",
         "## Lessons",
         "",
@@ -818,7 +819,6 @@ def render_training_markdown(course: dict[str, object], root: Path) -> str:
         for item in lesson.get("practice", []):
             lines.append(f"  - {item}")
         lines.append("")
-    lines.extend(["", f"Source root: `{root}`"])
     return "\n".join(lines).strip() + "\n"
 
 
@@ -836,13 +836,12 @@ def write_indexes(root: Path, skill_dir: Path | None = None) -> dict[str, int]:
     (out_dir / THOUGHTS_INDEX).write_text(json.dumps(thought, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / TRAINING_INDEX).write_text(json.dumps(course, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    skill_dir = skill_dir or skill_root()
-    thought_md = skill_dir / "references" / "mir200-thinking.md"
-    thought_md.parent.mkdir(parents=True, exist_ok=True)
-    thought_md.write_text(render_thoughts_markdown(thought, root), encoding="utf-8")
-    training_md = skill_dir / "references" / "mir200-training.md"
-    training_md.parent.mkdir(parents=True, exist_ok=True)
-    training_md.write_text(render_training_markdown(course, root), encoding="utf-8")
+    # Indexing during search must preserve the shipped guides, as must a sample-free update.
+    if skill_dir is not None and sample:
+        notes = skill_dir / "references"
+        notes.mkdir(parents=True, exist_ok=True)
+        (notes / "mir200-thinking.md").write_text(render_thoughts_markdown(thought, root), encoding="utf-8")
+        (notes / "mir200-training.md").write_text(render_training_markdown(course, root), encoding="utf-8")
     return {
         "docs": len(docs),
         "sample": len(sample),
@@ -953,6 +952,39 @@ def cmd_update(root: Path) -> None:
     print_json({"ok": True, "root": str(root), **counts})
 
 
+def reference_records(folder: Path) -> list[dict[str, str]]:
+    """Read the shipped notes directly, independently of generated manual indexes."""
+    records = []
+    for path in sorted(folder.glob("*.md")):
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        heading = path.stem
+        section = heading
+        start = 0
+        fence = None
+        for i, line in enumerate(lines + ["# "]):
+            marker = re.match(r"^\s*([~`]{3,})", line)
+            if marker:
+                if not fence:
+                    fence = marker.group(1)
+                elif marker.group(1).startswith(fence):
+                    fence = None
+            if i < len(lines) and (fence or not re.match(r"^#{1,2} ", line)):
+                continue
+            if i > start:
+                body = "\n".join(lines[start:i]).strip()
+                if body and not (start == 0 and body.startswith("---") and body.endswith("---")):
+                    records.append({
+                        "source": "refs", "relative_path": "references/" + path.name,
+                        "line": str(start + 1), "title": section, "text": body,
+                    })
+            if line.startswith("# "):
+                heading = section = line[2:].strip()
+            else:
+                section = heading + " / " + line[3:].strip()
+            start = i
+    return records
+
+
 def cmd_search(root: Path, query: str, source: str, limit: int) -> None:
     records: list[dict[str, str]] = []
     if source in ("all", "docs"):
@@ -961,6 +993,10 @@ def cmd_search(root: Path, query: str, source: str, limit: int) -> None:
         records.extend(load_index(root, SAMPLE_INDEX))
     if source in ("all", "mapinfo"):
         records.extend(load_index(root, MAPINFO_LINKS_INDEX))
+    if source == "refs":
+        hits = search_records(reference_records(skill_root() / "references"), query, limit)
+        print_json([{k: v for k, v in hit.items() if k != "text"} for hit in hits])
+        return
     print_json(search_records(records, query, limit))
 
 
@@ -990,7 +1026,8 @@ def main() -> None:
 
     search = sub.add_parser("search", help="Search local docs and sample scripts.")
     search.add_argument("query")
-    search.add_argument("--source", choices=["all", "docs", "sample", "mapinfo"], default="all")
+    search.add_argument("--source", choices=["all", "docs", "sample", "mapinfo", "refs"], default="all",
+                help="refs reads bundled reference sections. all keeps the indexed sources only.")
     search.add_argument("--limit", type=int, default=8)
 
     inspect = sub.add_parser("inspect", help="Print a local knowledge file by relative path.")
@@ -1001,6 +1038,9 @@ def main() -> None:
     learn.add_argument("relative_path")
 
     args = parser.parse_args()
+    if args.command == "search" and args.source == "refs":
+        cmd_search(skill_root(), args.query, args.source, args.limit)
+        return
     root = find_root(explicit_root=args.root).root
     if args.command == "update":
         cmd_update(root)

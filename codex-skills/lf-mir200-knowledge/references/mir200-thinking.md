@@ -2,7 +2,7 @@
 
 > 本机注记（2026-12-13 更新时自动添加）：下文示例路径 样本Mir200/... 来自原作者样本库；本机未安装该样本目录，真实脚本根为 D:\MirServer\Mir200\Envir（服务端 D:\MirServer）。检索示例时以本机实际路径为准；需要重新生成样本总结时，另行准备本地 样本Mir200。
 
-Generated from the live `样本Mir200` scripts.
+Derived from a local `样本Mir200` snapshot. The public package omits those scripts. Use the example paths as search hints and confirm behavior against your own samples.
 
 ## Principles
 
@@ -79,5 +79,3 @@ Generated from the live `样本Mir200` scripts.
 2. Rebuild this summary from the current sample scripts.
 3. Rebuild `mir200-training.md` so the learning course follows current examples.
 4. Read this file before answering new Mir200 questions.
-
-Source root: `D:\wangsiProject\LF知识库搭建`

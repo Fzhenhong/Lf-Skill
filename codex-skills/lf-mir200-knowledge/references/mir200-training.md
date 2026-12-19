@@ -2,7 +2,7 @@
 
 > 本机注记（2026-12-13 更新时自动添加）：下文示例路径 样本Mir200/... 来自原作者样本库；本机未安装该样本目录，真实脚本根为 D:\MirServer\Mir200\Envir（服务端 D:\MirServer）。检索示例时以本机实际路径为准；需要重新生成样本总结时，另行准备本地 样本Mir200。
 
-Generated from the live `样本Mir200` scripts.
+Derived from a local `样本Mir200` snapshot. The public package omits those scripts. Use the example paths as search hints and confirm behavior against your own samples.
 
 - Method: 按真实脚本信号抽样，从简单入口到组合系统逐层学习。
 - Lessons: 8
@@ -14,7 +14,7 @@ Generated from the live `样本Mir200` scripts.
 1. Start with lesson 1 and inspect each listed sample file.
 2. For each file, trace entry, guards, actions, state writeback, and failure path.
 3. Compare the sample against the manual before copying command syntax.
-4. Add new reusable observations to `mir200-thinking.md`, then run `update` to refresh generated summaries.
+4. Keep reusable notes in separate topic guides. Only regenerate the course from the intended local samples.
 
 ## Lessons
 
@@ -34,7 +34,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 对话与界面组织
 
@@ -52,7 +52,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 条件守门与成本检查
 
@@ -70,7 +70,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 动作、奖励与惩罚
 
@@ -88,7 +88,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 变量、物品状态与回写
 
@@ -106,7 +106,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 定时器、机器人与全局流程
 
@@ -124,7 +124,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 地图、怪物与商人配置
 
@@ -143,7 +143,7 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。
 
 ### 组合系统拆解
 
@@ -161,7 +161,4 @@ Generated from the live `样本Mir200` scripts.
 - Practice:
   - 先用 search 查同类关键词，再 inspect 最相关的样本。
   - 写出入口、条件、动作、状态回写、失败路径五项笔记。
-  - 把可复用经验补进 mir200-thinking.md 或重新运行 update 生成。
-
-
-Source root: `D:\wangsiProject\LF知识库搭建`
+  - 把可复用经验写进独立主题文档。用原始样本复核后再更新生成的课程。

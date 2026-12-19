@@ -34,12 +34,21 @@ tests/test_install_codex_skill.py  # 安装包与知识库伴随关系测试
 
 ## 能力范围
 
+- [客户端 NewUI](codex-skills/lf-mir200-knowledge/references/client-newui.md) 与 [登录器皮肤](codex-skills/lf-mir200-knowledge/references/launcher-skin.md) 分别覆盖游戏内的控件树和启动前的六页图片流。[inspect_lf_ui.py](codex-skills/lf-mir200-knowledge/scripts/inspect_lf_ui.py) 只读检查 NewUI 头和分组、皮肤结构及 CRC。
+- [最小补丁](codex-skills/lf-mir200-knowledge/references/client-patch-minimal.md) 按实际角色、物品、特效和声音追踪帧依赖。[可选 3D 资源](codex-skills/lf-mir200-knowledge/references/client-3d-assets.md)覆盖模型回退、挂点、画布和体积核验。
+- [活动与副本](codex-skills/lf-mir200-knowledge/references/lf-battle-royale.md)提供多房间、缩圈、机器人和重连的回放场景。[物品与收益](codex-skills/lf-mir200-knowledge/references/mir-item-lifecycle.md)覆盖爆率、技能、称号、仓库和发奖对账。
+- [交付与回退](codex-skills/lf-mir200-knowledge/references/lf-release-checks.md)说明如何核实实际加载版本。[check_lf_patch.py](codex-skills/lf-mir200-knowledge/scripts/check_lf_patch.py) 可只读核对多个目录的 SHA-256 清单与音效表，无需启动服务。
+- [任务面板与任务压缩](codex-skills/lf-mir200-knowledge/references/mission-page-and-quest-compression.md) 记录 `QMission-0`/`MissionPageCaptionList`/`QManage` 面板体系、`不存在的NPC触发字段` 与 `load fail`（`#CALL` 前导反斜杠、多标签文件整文件 `{ }` 块必须包住全部标签）的写法约束、辅助面板恢复顺序、任务一步领奖模板与等级礼包门槛、`StdItems`/`Items.wzl` 图标不可见排查；世界进度面板传送点做法与 `GOTO` 不返回导致的链式修复（越境纠正/动态门刷新）。
+  - 核心硬规则：所有被 NPC 脚本 `#CALL` 的文本整份只保留一对 `{}`（首标签下一行 `{`、文件最后一行 `}`）；`MonItems` 调用的 `新爆率\*.txt` 是爆率文件，反而应每标签独立 `{}`。`mir200-scriptcheck.py` 的 `wraps` 全量校验 59 个 NPC 文本 + 8 个爆率文件，并新增「单块合并后 GOTO 链顺序滑落」崩溃教训（§3c）。
+- 直接检索技能随附的经验文档可运行 `python codex-skills/lf-mir200-knowledge/scripts/lf_kb.py search "全爆" --source refs --limit 3`。此模式不依赖本地样本索引，也不把经验记为官方手册。
+
 这个 skill 用于：
 
 - 查询 LF/LFM2/Mir200 说明书中的命令、参数和规则。
 - 检索真实 `样本Mir200` 脚本中的可用写法。
 - 分析 NPC、QuestDiary、MapInfo、MonGen、MerChant、Robot_def、Market_def 等脚本结构。
 - 解析 `MapInfo.txt` 地图链接规则，例如 `0 308,264 -> 0102 3,7` 表示踩到地图 `0` 的 X308 Y264 后进入地图 `0102` 的 X3 Y7。
+- [Mir 地图制作与发布](codex-skills/lf-mir200-knowledge/references/mir-maps.md) 收录 MAP 结构、地图编辑、碰撞、分库、小地图和标字。[check_mir_maps.py](codex-skills/lf-mir200-knowledge/scripts/check_mir_maps.py) 只读比对服务端与多个客户端目录，定位单向通行差异。
 - 从样本脚本中总结入口、条件、动作、状态写回、失败路径等通用经验。
 - 生成并维护 `mir200-thinking.md` 和 `mir200-training.md`，让 skill 可以随着样本持续升级。
 - 学习并沉淀 `Envir` 配置文本的读取规则，例如套装备注、套装属性、特效表、物品规则、物品备注等。
@@ -107,8 +116,8 @@ python codex-skills\lf-mir200-knowledge\scripts\lf_kb.py --root codex-skills\lf-
 | 命令 | 用途 |
 | --- | --- |
 | `validate` | 静态检查知识根、说明书索引、样本索引和训练文件是否可用 |
-| `update` | 根据当前说明书和样本脚本重建索引、地图链接索引、思维总结、训练课程 |
-| `search` | 在说明书、样本脚本、地图链接或全部来源中检索关键词 |
+| `update` | 重建索引。找到本地样本记录时，同步重写两份生成教程 |
+| `search` | 检索手册、样本和地图链接。使用 `--source refs` 单独查询经验文档 |
 | `inspect` | 安全读取指定文件，便于 Codex 引用和分析 |
 
 ## 自我升级方式
@@ -120,7 +129,7 @@ python codex-skills\lf-mir200-knowledge\scripts\lf_kb.py --root codex-skills\lf-
 python codex-skills\lf-mir200-knowledge\scripts\lf_kb.py --root codex-skills\lf-mir200-knowledge validate
 ```
 
-更新后重点查看：
+首次搜索自动创建缺失的索引，保留随附教程。显式执行 `update` 且读到样本记录时，下面两份教程会被重新生成。手工经验请写进独立主题文档。分享前检查生成的样本路径和脚本片段。
 
 - `references/mir200-thinking.md`：当前从真实脚本中提炼出的“脚本思维”。
 - `references/mir200-training.md`：适合未来 Codex 逐课学习的样本阅读路线。
@@ -157,10 +166,10 @@ python codex-skills\lf-mir200-knowledge\scripts\lf_kb.py --root codex-skills\lf-
 
 ## 开发验证
 
-本项目当前使用 Python 标准库实现索引工具和测试。提交前建议运行：
+索引与只读检查使用 Python 标准库。完整测试另需 beautifulsoup4、markdownify 和 html5lib 用于 CHM 转换。可在仓库根目录运行以下检查。
 
 ```powershell
-python -m unittest tests.test_lf_kb -v
+python -m unittest discover -s tests -v
 python codex-skills\lf-mir200-knowledge\scripts\lf_kb.py --root . validate
 ```
 
